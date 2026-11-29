@@ -24,7 +24,7 @@ fs.mkdirSync(OUT_DIR, { recursive: true })
 
 // 1. Authority — подписывает наш сертификат. Его ca.crt устанавливается на телефон как доверенный.
 const ca = await createCA({
-  organization: 'ДОРСЕТЬ dev CA',
+  organization: 'DORSET dev CA', // только латиница: кириллица ломает формат сертификата (ERR_SSL_SERVER_CERT_BAD_FORMAT)
   countryCode: 'RU',
   state: 'Moscow',
   locality: 'Moscow',

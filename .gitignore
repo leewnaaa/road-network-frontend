@@ -9,3 +9,6 @@ dist
 # HTTPS-сертификаты (npm run cert). Приватные ключи не публикуем!
 cert/
 *.key
+
+# Service Worker, который vite-plugin-pwa генерирует в режиме dev
+dev-dist
