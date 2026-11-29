@@ -14,7 +14,7 @@ SPA на **React + TypeScript + Vite + React-Bootstrap** с менеджером
 | Обновление страницы на Pages (`/cities`) | `dist/404.html` — копия `index.html` (скрипт `build:pages`) |
 | PWA: manifest и иконки | `vite.config.ts` → `VitePWA({ manifest })`, `public/pwa-*.png`, `apple-touch-icon.png` |
 | PWA: Service Worker, работа офлайн | `src/main.tsx` → `registerSW()`, workbox precache оболочки и картинок |
-| Адаптивность трёх страниц | `src/index.css`, блок «ЛР7: АДАПТИВНОСТЬ» — Плитка, Лента, Добавление/Вход |
+| Адаптивность трёх страниц | `src/index.css`, блок «ЛР7: АДАПТИВНОСТЬ» — Плитка, Добавление, Вход (Лента подстраивается под видео) |
 | HTTPS на Node.js (реверс-прокси Vite) | `npm run cert` → `scripts/make-cert.mjs` (mkcert), `vite.config.ts` → `server.https` |
 | Доступ с телефона по IP ноутбука | `vite.config.ts` → `server.host: true`, proxy `/api`, `/minio` на бэкенд ноутбука |
 | Deployment-диаграмма | `docs/deployment.puml` |
@@ -29,7 +29,7 @@ SPA на **React + TypeScript + Vite + React-Bootstrap** с менеджером
 | 992–1399px | 4 | 160px | 1140px |
 | ≥ 1400px | 5 | 170px | 1320px |
 
-Колонки задаются переменной `--grid-cols` в `grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr))`, медиазапросы меняют только её значение. Лента от 768px — колонка видео 480px по центру; Добавление от 768px — фото и видео в две колонки.
+Колонки задаются переменной `--grid-cols` в `grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr))`, медиазапросы меняют только её значение. Добавление от 768px — фото и видео в две колонки; Вход — форма до 460px по центру. Лента не меняется: плеер подстраивается под видео.
 
 ### Две ветки ЛР7
 

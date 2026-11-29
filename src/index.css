@@ -671,11 +671,9 @@ p { margin-bottom: 0; }
    оранжевая заливка, белый жирный текст, скругление 8px, одинаковые отступы
    ============================================ */
 .btn.filter-apply-btn,
-.btn.delete-btn,
 .add-submit,
 .upload-btn,
-.upload-btn.file-selected,
-.cost-badge {
+.upload-btn.file-selected {
   display: block;
   width: 100%;
   margin: 0;
@@ -695,13 +693,9 @@ p { margin-bottom: 0; }
 
 .btn.filter-apply-btn:hover,
 .btn.filter-apply-btn:active,
-.btn.delete-btn:hover,
-.btn.delete-btn:active,
-.btn.delete-btn:focus-visible,
 .add-submit:hover,
 .add-submit:active,
-.upload-btn:hover,
-.cost-badge:hover {
+.upload-btn:hover {
   background: var(--accent-dark);
   border: none;
   color: #fff;
@@ -715,10 +709,57 @@ p { margin-bottom: 0; }
   cursor: default;
 }
 
-.card-actions { align-items: stretch; gap: 8px; }
+/* Кнопки карточки как в ЛР1: «Подробнее» — тёмный бейдж, «Удалить» — оранжевая обводка */
 
 /* ============================================
-   ЛР7: АДАПТИВНОСТЬ
+   ЛЕНТА: одна рамка для всех видео, видео на всю рамку.
+   Телефон: рамка — весь экран между шапкой и меню (как в ЛР1).
+   Шире 576px: рамка 9:16 по центру, высота — по экрану.
+   Видео заполняет рамку (cover): у горизонтальных обрезаются края по бокам.
+   ============================================ */
+.feed-page .reels-player video { object-fit: cover; }
+
+/* Телефон: текст и кнопки в ленте чуть крупнее */
+@media (max-width: 575.98px) {
+  .feed-page .reels-overlay h2 { font-size: 25px; }
+  .feed-page .reels-overlay p { font-size: 14.5px; }
+  .feed-page .reels-overlay .description-text { font-size: 14px; line-height: 1.45; }
+  .feed-page .desc-more-inline { font-size: 14.5px; }
+  .feed-page .action-circle { width: 50px; height: 50px; font-size: 21px; }
+  .feed-page .action-label { font-size: 12px; }
+}
+
+@media (min-width: 576px) {
+  .feed-page {
+    justify-content: center;
+    padding: 12px;
+    background: var(--bg);
+  }
+  .feed-page .reels-player {
+    flex: none;
+    align-self: flex-start;
+    height: 100%;
+    width: auto;
+    aspect-ratio: 9 / 16;
+    max-width: 100%;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+  }
+
+  /* Текст и кнопки в рамке компактнее, чем на телефоне */
+  .feed-page .reels-overlay { padding: 16px 64px 18px 16px; }
+  .feed-page .reels-overlay h2 { font-size: 18px; margin-bottom: 4px; }
+  .feed-page .reels-overlay p { font-size: 12px; }
+  .feed-page .reels-overlay .description-text { font-size: 11.5px; }
+  .feed-page .desc-more-inline { font-size: 12px; }
+  .feed-page .reels-actions { right: 12px; bottom: 150px; gap: 14px; }
+  .feed-page .action-circle { width: 40px; height: 40px; font-size: 16px; }
+  .feed-page .action-label { font-size: 10px; }
+}
+
+/* ============================================
+   ЛР7: АДАПТИВНОСТЬ — страницы «Плитка», «Добавление», «Вход»
+   («Лента» не меняется: плеер подстраивается под видео)
    Брейкпоинты (как в Bootstrap):
      < 360px      — узкий телефон:  1 колонка карточек, фото 160px
      360–575px    — телефон:        2 колонки, фото 120px, приложение на весь экран
@@ -760,7 +801,6 @@ p { margin-bottom: 0; }
     --card-img-h: 160px;
   }
   .page-title, .add-title { font-size: 19px; }
-  .reels-overlay { padding-right: 68px; }
 }
 
 /* ---------- Планшет и шире: ≥ 576px ---------- */
@@ -780,10 +820,6 @@ p { margin-bottom: 0; }
 
 /* ---------- Широкие экраны: ≥ 768px ---------- */
 @media (min-width: 768px) {
-  /* Лента: вертикальное видео не растягиваем на всю ширину — колонка 480px по центру */
-  .feed-page { background: #000; justify-content: center; }
-  .feed-page .reels-player { max-width: 480px; }
-
   /* Фильтр в одну строку: ползунок + кнопка */
   .filter-slider {
     display: flex;
