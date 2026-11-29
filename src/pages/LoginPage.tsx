@@ -8,8 +8,7 @@ import { ROUTES } from '../Routes'
 import { loginSuccess } from '../slices/userSlice'
 import { useAppDispatch } from '../store'
 
-// Авторизация: запрос через axios прямо в обработчике кнопки «Войти» (без thunk и кодогенерации),
-// ответ вручную передаётся в Redux действием loginSuccess.
+
 const LoginPage: FC = () => {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
@@ -33,9 +32,7 @@ const LoginPage: FC = () => {
     setSubmitting(true)
     setError(null)
     try {
-      // AJAX-запрос авторизации: бэкенд проверяет пароль и ставит HttpOnly-куку session_id
       const { data } = await axios.post<UserOut>('/api/users/login', { username, password })
-      // состояние интерфейса после авторизации вручную передаём в Redux
       dispatch(loginSuccess(data))
       navigate(ROUTES.FEED)
     } catch (err) {
