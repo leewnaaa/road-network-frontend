@@ -2,6 +2,7 @@ import { FC, useEffect, useState } from 'react'
 import { Alert } from 'react-bootstrap'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CityVideo } from '../components/CityVideo'
+import { HeartIcon, PinIcon } from '../components/Icons'
 import { formatCoords } from '../modules/media'
 import { feedRoute } from '../Routes'
 import { fetchFeedCity, likeCity } from '../slices/feedSlice'
@@ -69,7 +70,7 @@ const FeedPage: FC = () => {
               disabled={!isAuthenticated}
               title={isAuthenticated ? (city.liked_by_me ? 'Убрать лайк' : 'Поставить лайк') : 'Войдите, чтобы ставить лайки'}
             >
-              {city.liked_by_me ? '❤️' : '🤍'}
+              <HeartIcon filled={Boolean(city.liked_by_me)} />
             </button>
             <span className="action-label">{city.likes_count}</span>
           </div>
@@ -83,7 +84,9 @@ const FeedPage: FC = () => {
 
         <div className="reels-overlay">
           <h2>{city.name}</h2>
-          <p>📍 {formatCoords(city.lat, city.lon)}</p>
+          <p>
+            <PinIcon /> {formatCoords(city.lat, city.lon)}
+          </p>
           {city.description && (
             <div className="reels-desc-wrap">
               <p className={`description-text ${expanded ? 'expanded' : ''}`}>{city.description}</p>

@@ -17,7 +17,7 @@ SPA на **React + TypeScript + Vite + React-Bootstrap** с менеджером
 | Адаптивность трёх страниц | `src/index.css`, блок «ЛР7: АДАПТИВНОСТЬ» — Плитка, Добавление, Вход (Лента подстраивается под видео) |
 | HTTPS на Node.js (реверс-прокси Vite) | `npm run cert` → `scripts/make-cert.mjs` (mkcert), `vite.config.ts` → `server.https` |
 | Доступ с телефона по IP ноутбука | `vite.config.ts` → `server.host: true`, proxy `/api`, `/minio` на бэкенд ноутбука |
-| Deployment-диаграмма | `docs/deployment.puml` |
+| Deployment-диаграмма | `docs/deployment.png` (`docs/deployment.svg`) |
 
 ### Адаптивность: количество колонок в «Плитке»
 

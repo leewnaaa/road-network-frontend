@@ -3,6 +3,7 @@ import { Button, Card } from 'react-bootstrap'
 import { City } from '../modules/types'
 import { formatCoords } from '../modules/media'
 import { CityImage } from './CityImage'
+import { HeartIcon, PinIcon } from './Icons'
 
 interface Props {
   city: City
@@ -15,11 +16,15 @@ export const CityCard: FC<Props> = ({ city, onOpen, onDelete }) => (
     <CityImage src={city.image_url} alt={city.name} />
     <Card.Body className="card-body">
       <Card.Title as="h3">{city.name}</Card.Title>
-      <p className="card-coords">📍 {formatCoords(city.lat, city.lon)}</p>
-      <p className="card-likes">❤️ {city.likes_count}</p>
-      <div className="card-actions">
-        <span className="cost-badge">Подробнее</span>
-        {onDelete && (
+      <p className="card-coords">
+        <PinIcon /> {formatCoords(city.lat, city.lon)}
+      </p>
+      <p className="card-likes">
+        <HeartIcon /> {city.likes_count}
+      </p>
+      {/* Карточка целиком открывает город в ленте, отдельная кнопка «Подробнее» не нужна */}
+      {onDelete && (
+        <div className="card-actions">
           <Button
             className="delete-btn"
             title="Удалить город"
@@ -30,8 +35,8 @@ export const CityCard: FC<Props> = ({ city, onOpen, onDelete }) => (
           >
             Удалить
           </Button>
-        )}
-      </div>
+        </div>
+      )}
     </Card.Body>
   </Card>
 )
