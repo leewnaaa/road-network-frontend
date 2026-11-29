@@ -1,6 +1,7 @@
 import { FC, ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './AppLayout'
+import { BASE_URL } from './modules/config'
 import { ROUTES } from './Routes'
 import { useAppSelector } from './store'
 import FeedPage from './pages/FeedPage'
@@ -21,7 +22,8 @@ const OnlyGuest: FC<{ children: ReactNode }> = ({ children }) => {
 
 function App() {
   return (
-    <BrowserRouter>
+    // basename = base из vite.config.ts: на GitHub Pages все маршруты лежат под /road-network-frontend/
+    <BrowserRouter basename={BASE_URL}>
       <Routes>
         <Route element={<AppLayout />}>
           <Route path={ROUTES.FEED} element={<FeedPage />} />

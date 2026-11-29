@@ -5,3 +5,7 @@ dist
 .vscode/*
 .idea
 *.tsbuildinfo
+
+# HTTPS-сертификаты (npm run cert). Приватные ключи не публикуем!
+cert/
+*.key

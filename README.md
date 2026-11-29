@@ -1,8 +1,68 @@
-# ДОРСЕТЬ — фронтенд (лабораторная 6)
+# ДОРСЕТЬ — фронтенд (лабораторная 7)
 
 SPA на **React + TypeScript + Vite + React-Bootstrap** с менеджером состояний **Redux Toolkit**, запросами через **axios** и клиентом API, сгенерированным из **Swagger** бэкенда. Тема — строительство дорожной сети, услуги — города с координатами.
 
 Бэкенд: [road-network-backend](https://github.com/leewnaaa/road-network-backend) (FastAPI, ветка `feature/frontend-codegen`).
+
+## Что добавлено в ЛР7
+
+| Требование | Где сделано |
+|---|---|
+| Развёртывание на GitHub Pages (только mock) | `npm run deploy` (`gh-pages -d dist`), `vite build --mode pages`, `.env.pages` (`VITE_USE_MOCK=true`) |
+| base и basename для Pages | `vite.config.ts` → `base: '/road-network-frontend/'`, `src/App.tsx` → `<BrowserRouter basename={BASE_URL}>` |
+| Файлы из `public/` с учётом base | `src/modules/config.ts` → `asset()`; `media.ts`, `mock.ts` |
+| Обновление страницы на Pages (`/cities`) | `dist/404.html` — копия `index.html` (скрипт `build:pages`) |
+| PWA: manifest и иконки | `vite.config.ts` → `VitePWA({ manifest })`, `public/pwa-*.png`, `apple-touch-icon.png` |
+| PWA: Service Worker, работа офлайн | `src/main.tsx` → `registerSW()`, workbox precache оболочки и картинок |
+| Адаптивность трёх страниц | `src/index.css`, блок «ЛР7: АДАПТИВНОСТЬ» — Плитка, Лента, Добавление/Вход |
+| HTTPS на Node.js (реверс-прокси Vite) | `npm run cert` → `scripts/make-cert.mjs` (mkcert), `vite.config.ts` → `server.https` |
+| Доступ с телефона по IP ноутбука | `vite.config.ts` → `server.host: true`, proxy `/api`, `/minio` на бэкенд ноутбука |
+| Deployment-диаграмма | `docs/deployment.puml` |
+
+### Адаптивность: количество колонок в «Плитке»
+
+| Ширина экрана | Колонок | Высота фото | Окно приложения |
+|---|---|---|---|
+| < 360px | 1 | 160px | весь экран |
+| 360–575px | 2 | 120px | весь экран |
+| 576–991px | 3 | 140px | 720px |
+| 992–1399px | 4 | 160px | 1140px |
+| ≥ 1400px | 5 | 170px | 1320px |
+
+Колонки задаются переменной `--grid-cols` в `grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr))`, медиазапросы меняют только её значение. Лента от 768px — колонка видео 480px по центру; Добавление от 768px — фото и видео в две колонки.
+
+### Две ветки ЛР7
+
+| Ветка | Что в ней |
+|---|---|
+| `feature/adaptive-pwa-pages` | исходный код (React, стили, настройки Vite, PWA, HTTPS) |
+| `gh-pages` | **bundle** — собранное приложение (`dist/`), его раздаёт GitHub Pages |
+
+Ветку `gh-pages` вручную не редактируют: её создаёт и обновляет `npm run deploy` (библиотека `gh-pages`).
+
+### GitHub Pages
+
+```bash
+npm run deploy               # predeploy: tsc + vite build --mode pages + 404.html, затем gh-pages -d dist
+```
+
+Settings → Pages → Source: **Deploy from a branch**, ветка `gh-pages`, папка `/ (root)`.
+Адрес: https://leewnaaa.github.io/road-network-frontend/
+
+### HTTPS и телефон в локальной сети
+
+```bash
+npm run cert                 # cert/ca.crt, ca.key, cert.crt, cert.key для localhost и IP ноутбука
+npm run dev                  # https://localhost:3000 и https://<IP ноутбука>:3000
+```
+
+1. Ноутбук `DESKTOP-BCOUQ5P` и телефон подключены к одной Wi-Fi сети — локальная сеть `192.168.1.0/24` (без VPN). IP ноутбука — 192.168.1.8 (`ipconfig` → «IPv4-адрес»).
+   Сертификаты выпускаем сами (свой CA) и размещаем на сервере — в папке `cert/`, откуда их читает `vite.config.ts`.
+2. `cert/ca.crt` установить как доверенный корневой центр: на Windows (двойной клик → «Доверенные корневые центры сертификации») и на телефоне (Android: Настройки → Безопасность → Шифрование и учётные данные → Установить сертификат → Сертификат ЦС).
+3. Брандмауэр Windows должен пропускать Node.js на порт 3000 (частная сеть).
+4. Бэкенд запускается на ноутбуке как обычно; телефон ходит на него через реверс-прокси Vite.
+
+Приватные ключи `*.key` в git не попадают (`.gitignore`).
 
 ## Что добавлено в ЛР6
 

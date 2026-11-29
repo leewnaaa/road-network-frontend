@@ -1,12 +1,16 @@
 {
   "name": "road-network-frontend",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:pages": "tsc -b && vite build --mode pages && node -e \"require('fs').copyFileSync('dist/index.html','dist/404.html')\"",
     "preview": "vite preview",
+    "predeploy": "npm run build:pages",
+    "deploy": "gh-pages -d dist",
+    "cert": "node scripts/make-cert.mjs",
     "generate-api": "node scripts/generate-api.mjs"
   },
   "dependencies": {
@@ -20,11 +24,15 @@
     "react-router-dom": "6.28.0"
   },
   "devDependencies": {
+    "@types/node": "^20.17.6",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
     "@vitejs/plugin-react": "4.3.3",
+    "gh-pages": "^6.2.0",
+    "mkcert": "^3.2.0",
     "swagger-typescript-api": "^13.0.3",
     "typescript": "5.6.3",
-    "vite": "5.4.10"
+    "vite": "5.4.10",
+    "vite-plugin-pwa": "^0.21.1"
   }
 }

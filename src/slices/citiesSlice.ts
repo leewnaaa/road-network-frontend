@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { api } from '../api'
+import { USE_MOCK } from '../modules/config'
 import { errorMessage, isBackendDown } from '../modules/errors'
 import { mockCityList } from '../modules/mockQueries'
 import { City, CityFilters, DataSource } from '../modules/types'
@@ -33,6 +34,8 @@ export const fetchCities = createAsyncThunk<
 >('cities/fetchCities', async (_, { getState, signal, rejectWithValue }) => {
   const { cities, user } = getState()
   const latMax = cities.filters.latMax < LAT_MAX ? cities.filters.latMax : undefined
+  // GitHub Pages: бэкенда нет, фильтруем коллекцию mock-объектов
+  if (USE_MOCK) return { data: mockCityList(latMax), source: 'mock' as const }
   try {
     const { data } = await api.cities.listCities({ lat_max: latMax }, { signal })
     return { data, source: 'api' as const }

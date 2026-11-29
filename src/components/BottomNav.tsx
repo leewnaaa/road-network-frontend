@@ -2,6 +2,7 @@ import { FC, useState } from 'react'
 import { Nav } from 'react-bootstrap'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
+import { USE_MOCK } from '../modules/config'
 import { ROUTES, ROUTE_LABELS, RouteKey } from '../Routes'
 import { logout } from '../slices/userSlice'
 import { useAppDispatch, useAppSelector } from '../store'
@@ -50,6 +51,11 @@ export const BottomNav: FC = () => {
       {isAuthenticated ? (
         <Nav.Link as="button" type="button" className="bottom-nav-link" onClick={handleLogout} disabled={leaving}>
           Выход
+        </Nav.Link>
+      ) : USE_MOCK ? (
+        // GitHub Pages: бэкенда нет, авторизация недоступна
+        <Nav.Link disabled className="bottom-nav-link" title="На GitHub Pages работает только mock-режим">
+          {ROUTE_LABELS.LOGIN}
         </Nav.Link>
       ) : (
         link('LOGIN')

@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { api } from '../api'
 import type { LikeOut } from '../api/Api'
+import { USE_MOCK } from '../modules/config'
 import { errorMessage, isBackendDown, isNotFound } from '../modules/errors'
 import { mockCityFeed } from '../modules/mockQueries'
 import { CityFeed, DataSource } from '../modules/types'
@@ -25,6 +26,8 @@ export const fetchFeedCity = createAsyncThunk<
   { cityId?: number; next?: boolean },
   { state: RootState; rejectValue: string }
 >('feed/fetchFeedCity', async ({ cityId, next = false }, { getState, signal, rejectWithValue }) => {
+  // GitHub Pages: бэкенда нет, лента строится по коллекции mock-объектов
+  if (USE_MOCK) return { data: mockCityFeed(cityId, next), source: 'mock' as const }
   try {
     const { data } =
       cityId === undefined

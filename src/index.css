@@ -716,3 +716,119 @@ p { margin-bottom: 0; }
 }
 
 .card-actions { align-items: stretch; gap: 8px; }
+
+/* ============================================
+   ЛР7: АДАПТИВНОСТЬ
+   Брейкпоинты (как в Bootstrap):
+     < 360px      — узкий телефон:  1 колонка карточек, фото 160px
+     360–575px    — телефон:        2 колонки, фото 120px, приложение на весь экран
+     576–991px    — планшет:        3 колонки, фото 140px, окно 720px
+     992–1399px   — ноутбук:        4 колонки, фото 160px, окно 1140px
+     ≥ 1400px     — большой экран:  5 колонок, фото 170px, окно 1320px
+   ============================================ */
+
+/* Сетка карточек: количество колонок и высота фото задаются переменными,
+   медиазапросы ниже меняют только их значения */
+.grid-container {
+  --grid-cols: 2;
+  --card-img-h: 120px;
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+}
+.grid-container .card img { height: var(--card-img-h); }
+
+/* ---------- Телефон: < 576px ---------- */
+@media (max-width: 575.98px) {
+  /* Убираем «рамку телефона» из ЛР1: приложение занимает весь экран (и в PWA) */
+  body { padding: 0; }
+  .app-container {
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  /* Вырезы и жесты iPhone/Android в режиме standalone */
+  .main-header { padding-top: calc(16px + env(safe-area-inset-top)); }
+  .bottom-nav { padding-bottom: calc(13px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- Узкий телефон: < 360px ---------- */
+@media (max-width: 359.98px) {
+  .grid-container {
+    --grid-cols: 1;
+    --card-img-h: 160px;
+  }
+  .page-title, .add-title { font-size: 19px; }
+  .reels-overlay { padding-right: 68px; }
+}
+
+/* ---------- Планшет и шире: ≥ 576px ---------- */
+@media (min-width: 576px) {
+  .app-container {
+    max-width: 720px;
+    height: calc(100vh - 40px);
+    height: calc(100dvh - 40px);
+    max-height: none;
+    border-radius: 24px;
+  }
+  .grid-container {
+    --grid-cols: 3;
+    --card-img-h: 140px;
+  }
+}
+
+/* ---------- Широкие экраны: ≥ 768px ---------- */
+@media (min-width: 768px) {
+  /* Лента: вертикальное видео не растягиваем на всю ширину — колонка 480px по центру */
+  .feed-page { background: #000; justify-content: center; }
+  .feed-page .reels-player { max-width: 480px; }
+
+  /* Фильтр в одну строку: ползунок + кнопка */
+  .filter-slider {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+  }
+  .filter-slider .form-label { flex: 1 1 100%; margin-bottom: 0; }
+  .filter-slider .form-range { flex: 1 1 auto; width: auto; margin-bottom: 0; }
+  .filter-slider .btn.filter-apply-btn { flex: 0 0 200px; width: 200px; }
+
+  /* Формы: ограничиваем ширину и центрируем */
+  .add-page { width: 100%; max-width: 760px; margin: 0 auto; }
+  .form-page { width: 100%; max-width: 460px; margin: 0 auto; }
+
+  /* Добавление: фото и видео рядом, две колонки */
+  .upload-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .upload-preview-click,
+  .upload-preview-tall { height: 200px; }
+}
+
+/* ---------- Ноутбук: ≥ 992px ---------- */
+@media (min-width: 992px) {
+  .app-container {
+    max-width: 1140px;
+    border-radius: 20px;
+  }
+  .grid-container {
+    --grid-cols: 4;
+    --card-img-h: 160px;
+    gap: 16px;
+  }
+  .bottom-nav { justify-content: center; gap: 56px; }
+  .bottom-nav .bottom-nav-link { font-size: 14px; }
+}
+
+/* ---------- Большой экран: ≥ 1400px ---------- */
+@media (min-width: 1400px) {
+  .app-container { max-width: 1320px; }
+  .grid-container {
+    --grid-cols: 5;
+    --card-img-h: 170px;
+  }
+}

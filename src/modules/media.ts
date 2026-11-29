@@ -1,5 +1,7 @@
-export const DEFAULT_IMAGE = '/DefaultImage.jpg'
-export const DEFAULT_VIDEO = '/DefaultVideo.mp4'
+import { asset } from './config'
+
+export const DEFAULT_IMAGE = asset('DefaultImage.jpg')
+export const DEFAULT_VIDEO = asset('DefaultVideo.mp4')
 
 // Бэкенд отдаёт прямые ссылки на MinIO (MINIO_PUBLIC_URL/бакет/файл).
 // Переписываем их на второй маршрут proxy Vite: http://localhost:9000/cities/x.jpg -> /minio/cities/x.jpg
