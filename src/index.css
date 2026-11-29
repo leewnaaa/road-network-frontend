@@ -665,3 +665,54 @@ p { margin-bottom: 0; }
 .add-submit:disabled { opacity: .6; cursor: default; }
 
 .add-error { margin: 0; font-size: 13px; padding: 8px 12px; }
+
+/* ============================================
+   Единый стиль всех кнопок приложения:
+   оранжевая заливка, белый жирный текст, скругление 8px, одинаковые отступы
+   ============================================ */
+.btn.filter-apply-btn,
+.btn.delete-btn,
+.add-submit,
+.upload-btn,
+.upload-btn.file-selected,
+.cost-badge {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transform: none;
+  transition: background .15s;
+}
+
+.btn.filter-apply-btn:hover,
+.btn.filter-apply-btn:active,
+.btn.delete-btn:hover,
+.btn.delete-btn:active,
+.btn.delete-btn:focus-visible,
+.add-submit:hover,
+.add-submit:active,
+.upload-btn:hover,
+.cost-badge:hover {
+  background: var(--accent-dark);
+  border: none;
+  color: #fff;
+  transform: none;
+}
+
+.btn.filter-apply-btn:disabled,
+.add-submit:disabled {
+  background: var(--accent);
+  opacity: .6;
+  cursor: default;
+}
+
+.card-actions { align-items: stretch; gap: 8px; }
