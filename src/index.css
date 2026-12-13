@@ -1180,3 +1180,22 @@ p {
   font-weight: 500;
   opacity: 0.8;
 }
+
+/* Пагинация на узком экране телефона: кнопки компактнее и переносятся, а не обрезаются */
+.pagination-bar .pagination {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 4px;
+}
+
+@media (max-width: 480px) {
+  .pagination-bar {
+    margin: 14px 10px 0;
+    gap: 8px;
+  }
+
+  .pagination-bar .page-link {
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+}
