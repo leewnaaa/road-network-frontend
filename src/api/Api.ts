@@ -590,22 +590,6 @@ export class Api<
       }),
 
     /**
-     * @description Публичный метод (гость и авторизованный пользователь). При первом обращении посетитель получает куку `feed_id`, а в Redis формируется лента из 100 случайных неповторяющихся опубликованных услуг (`feed:<feed_id>`). Ответ — текущая карточка и её порядковый номер `position` в подборке `batch`. На первой карточке подборки остаётся на ней.
-     *
-     * @tags Услуги (города)
-     * @name FeedPrev
-     * @summary Лента из Redis: предыдущая карточка
-     * @request POST:/api/cities/feed/prev
-     */
-    feedPrev: (params: RequestParams = {}) =>
-      this.request<CityFeedItemOut, ErrorOut>({
-        path: `/api/cities/feed/prev`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
      * @description Публичный метод. Возвращает опубликованную услугу с указанным id. Ленту в Redis не меняет.
      *
      * @tags Услуги (города)

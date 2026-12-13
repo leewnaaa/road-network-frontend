@@ -31,13 +31,13 @@ const newMockBatch = () => {
   mockFeed.batch += 1
 }
 
-// GET /api/cities/feed, POST /api/cities/feed/next (step 1) и /prev (step -1)
-export const mockFeedItem = (step: 0 | 1 | -1 = 0): { city: CityFeed; place: FeedPosition } | null => {
+// GET /api/cities/feed (step 0) и POST /api/cities/feed/next (step 1)
+export const mockFeedItem = (step: 0 | 1 = 0): { city: CityFeed; place: FeedPosition } | null => {
   if (!CITIES_MOCK.length) return null
   if (!mockFeed.ids.length) newMockBatch()
   const position = mockFeed.position + step
   if (position > mockFeed.ids.length) newMockBatch()
-  else mockFeed.position = Math.max(position, 1)
+  else mockFeed.position = position
   const city = CITIES_MOCK.find((item) => item.id === mockFeed.ids[mockFeed.position - 1])!
   return {
     city: { ...city, liked_by_me: 0 },

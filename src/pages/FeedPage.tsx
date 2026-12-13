@@ -42,11 +42,6 @@ const FeedPage: FC = () => {
     dispatch(moveFeed('next'))
   }
 
-  const handlePrev = () => {
-    setExpanded(false)
-    dispatch(moveFeed('prev'))
-  }
-
   const handleLike = () => {
     if (!city || !isAuthenticated) return
     dispatch(likeCity({ cityId: city.id, like: city.liked_by_me ? 0 : 1 }))
@@ -92,19 +87,6 @@ const FeedPage: FC = () => {
             </button>
             <span className="action-label">{city.likes_count}</span>
           </div>
-          {place && (
-            <div className="action-item">
-              <button
-                type="button"
-                className={`action-circle ${place.position === 1 ? 'action-disabled' : ''}`}
-                onClick={handlePrev}
-                disabled={place.position === 1}
-              >
-                ←
-              </button>
-              <span className="action-label">Назад</span>
-            </div>
-          )}
           <div className="action-item">
             <button type="button" className="action-circle" onClick={handleNext}>
               →

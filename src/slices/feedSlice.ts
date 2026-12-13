@@ -33,27 +33,22 @@ const fromItem = ({ position, batch_size, batch, feed_id, ...city }: CityFeedIte
   source: 'api',
 })
 
-const fromMock = (step: 0 | 1 | -1): FeedResult => {
+const fromMock = (step: 0 | 1): FeedResult => {
   const item = mockFeedItem(step)
   return { city: item?.city ?? null, place: item?.place ?? null, source: 'mock' }
 }
 
 // Лента из Redis. 'current' — GET /api/cities/feed (при загрузке приложения бэкенд формирует
-// 100 случайных карточек для сессии), 'next' / 'prev' — POST /api/cities/feed/next | /prev.
+// 100 случайных карточек для сессии), 'next' — POST /api/cities/feed/next (после 100-й — новая сотня).
 export const moveFeed = createAsyncThunk<
   FeedResult,
-  'current' | 'next' | 'prev',
+  'current' | 'next',
   { state: RootState; rejectValue: string }
 >('feed/moveFeed', async (direction, { getState, signal, rejectWithValue }) => {
-  const step = direction === 'next' ? 1 : direction === 'prev' ? -1 : 0
+  const step = direction === 'next' ? 1 : 0
   if (USE_MOCK) return fromMock(step)
   try {
-    const request =
-      direction === 'next'
-        ? api.cities.feedNext({ signal })
-        : direction === 'prev'
-          ? api.cities.feedPrev({ signal })
-          : api.cities.feedCurrent({ signal })
+    const request = direction === 'next' ? api.cities.feedNext({ signal }) : api.cities.feedCurrent({ signal })
     const { data } = await request
     return fromItem(data)
   } catch (error) {
