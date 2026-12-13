@@ -1110,3 +1110,50 @@ p {
     --card-img-h: 170px;
   }
 }
+
+/* ===== ПАГИНАЦИЯ ===== */
+.pagination-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px 18px 0;
+}
+
+.pagination-bar .page-link {
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.pagination-bar .page-item.active .page-link {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.pagination-bar .page-link:focus {
+  box-shadow: 0 0 0 0.2rem rgba(241, 84, 28, 0.25);
+}
+
+.pagination-jump {
+  display: flex;
+  gap: 6px;
+}
+
+.pagination-jump .form-control {
+  width: 110px;
+}
+
+.pagination-jump-btn {
+  border: none;
+  border-radius: 6px;
+  padding: 4px 12px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 14px;
+}
+
+.pagination-jump-btn:hover {
+  background: var(--accent);
+}

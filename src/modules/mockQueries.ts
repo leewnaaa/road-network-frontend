@@ -6,11 +6,14 @@ import { City, CityFeed } from './types'
 
 const byPublishedDesc = (a: City, b: City) => (b.published_at ?? '').localeCompare(a.published_at ?? '')
 
-// GET /api/cities?lat_max=
-export const mockCityList = (latMax?: number): City[] =>
-  CITIES_MOCK.filter((city) => latMax === undefined || (city.lat ?? 0) <= latMax).sort((a, b) =>
-    a.name.localeCompare(b.name, 'ru'),
+// GET /api/cities?lat_max=&page=&limit= — та же страница и total, что отдаёт бэкенд
+export const mockCityList = (latMax: number | undefined, page: number, limit: number) => {
+  const filtered = CITIES_MOCK.filter((city) => latMax === undefined || (city.lat ?? 0) <= latMax).sort(
+    (a, b) => a.name.localeCompare(b.name, 'ru'),
   )
+  const offset = (page - 1) * limit
+  return { data: filtered.slice(offset, offset + limit), total: filtered.length }
+}
 
 // GET /api/cities/feed и /api/cities/feed/{id}?next=true
 export const mockCityFeed = (cityId?: number, next = false): CityFeed | null => {

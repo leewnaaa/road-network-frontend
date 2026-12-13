@@ -20,15 +20,13 @@ export interface BodyCreateCity {
   /**
    * Photo
    * Фото города
-   * @format binary
    */
-  photo: File;
+  photo: File | Blob;
   /**
    * Video
    * Видео города
-   * @format binary
    */
-  video: File;
+  video: File | Blob;
 }
 
 /** CityCardOut */
@@ -107,6 +105,30 @@ export interface CityOut {
   image_url: string | null;
   /** Video Url */
   video_url: string | null;
+}
+
+/**
+ * CityPageOut
+ * Страница списка услуг: общее число найденных и карточки текущей страницы.
+ */
+export interface CityPageOut {
+  /**
+   * Total
+   * Сколько всего услуг подходит под фильтр
+   */
+  total: number;
+  /**
+   * Page
+   * Номер текущей страницы, с 1
+   */
+  page: number;
+  /**
+   * Limit
+   * Сколько карточек на странице
+   */
+  limit: number;
+  /** Data */
+  data: CityCardOut[];
 }
 
 /** CityPublishIn */
@@ -228,14 +250,25 @@ export interface ValidationError {
   msg: string;
   /** Error Type */
   type: string;
+  /** Input */
+  input?: any;
+  /** Context */
+  ctx?: object;
 }
 
-import type { AxiosInstance, AxiosRequestConfig, AxiosResponse, HeadersDefaults, ResponseType } from "axios";
+import type {
+  AxiosInstance,
+  AxiosRequestConfig,
+  AxiosResponse,
+  HeadersDefaults,
+  ResponseType,
+} from "axios";
 import axios from "axios";
 
 export type QueryParamsType = Record<string | number, any>;
 
-export interface FullRequestParams extends Omit<AxiosRequestConfig, "data" | "params" | "url" | "responseType"> {
+export interface FullRequestParams
+  extends Omit<AxiosRequestConfig, "data" | "params" | "url" | "responseType"> {
   /** set parameter to `true` for call `securityWorker` for this request */
   secure?: boolean;
   /** request path */
@@ -250,9 +283,13 @@ export interface FullRequestParams extends Omit<AxiosRequestConfig, "data" | "pa
   body?: unknown;
 }
 
-export type RequestParams = Omit<FullRequestParams, "body" | "method" | "query" | "path">;
+export type RequestParams = Omit<
+  FullRequestParams,
+  "body" | "method" | "query" | "path"
+>;
 
-export interface ApiConfig<SecurityDataType = unknown> extends Omit<AxiosRequestConfig, "data" | "cancelToken"> {
+export interface ApiConfig<SecurityDataType = unknown>
+  extends Omit<AxiosRequestConfig, "data" | "cancelToken"> {
   securityWorker?: (
     securityData: SecurityDataType | null,
   ) => Promise<AxiosRequestConfig | void> | AxiosRequestConfig | void;
@@ -262,6 +299,7 @@ export interface ApiConfig<SecurityDataType = unknown> extends Omit<AxiosRequest
 
 export enum ContentType {
   Json = "application/json",
+  JsonApi = "application/vnd.api+json",
   FormData = "multipart/form-data",
   UrlEncoded = "application/x-www-form-urlencoded",
   Text = "text/plain",
@@ -274,8 +312,16 @@ export class HttpClient<SecurityDataType = unknown> {
   private secure?: boolean;
   private format?: ResponseType;
 
-  constructor({ securityWorker, secure, format, ...axiosConfig }: ApiConfig<SecurityDataType> = {}) {
-    this.instance = axios.create({ ...axiosConfig, baseURL: axiosConfig.baseURL || "" });
+  constructor({
+    securityWorker,
+    secure,
+    format,
+    ...axiosConfig
+  }: ApiConfig<SecurityDataType> = {}) {
+    this.instance = axios.create({
+      ...axiosConfig,
+      baseURL: axiosConfig.baseURL || "",
+    });
     this.secure = secure;
     this.format = format;
     this.securityWorker = securityWorker;
@@ -285,7 +331,10 @@ export class HttpClient<SecurityDataType = unknown> {
     this.securityData = data;
   };
 
-  protected mergeRequestParams(params1: AxiosRequestConfig, params2?: AxiosRequestConfig): AxiosRequestConfig {
+  protected mergeRequestParams(
+    params1: AxiosRequestConfig,
+    params2?: AxiosRequestConfig,
+  ): AxiosRequestConfig {
     const method = params1.method || (params2 && params2.method);
 
     return {
@@ -293,7 +342,11 @@ export class HttpClient<SecurityDataType = unknown> {
       ...params1,
       ...(params2 || {}),
       headers: {
-        ...((method && this.instance.defaults.headers[method.toLowerCase() as keyof HeadersDefaults]) || {}),
+        ...((method &&
+          this.instance.defaults.headers[
+            method.toLowerCase() as keyof HeadersDefaults
+          ]) ||
+          {}),
         ...(params1.headers || {}),
         ...((params2 && params2.headers) || {}),
       },
@@ -314,11 +367,15 @@ export class HttpClient<SecurityDataType = unknown> {
     }
     return Object.keys(input || {}).reduce((formData, key) => {
       const property = input[key];
-      const propertyContent: any[] = property instanceof Array ? property : [property];
+      const propertyContent: any[] =
+        property instanceof Array ? property : [property];
 
       for (const formItem of propertyContent) {
         const isFileType = formItem instanceof Blob || formItem instanceof File;
-        formData.append(key, isFileType ? formItem : this.stringifyFormItem(formItem));
+        formData.append(
+          key,
+          isFileType ? formItem : this.stringifyFormItem(formItem),
+        );
       }
 
       return formData;
@@ -342,11 +399,21 @@ export class HttpClient<SecurityDataType = unknown> {
     const requestParams = this.mergeRequestParams(params, secureParams);
     const responseFormat = format || this.format || undefined;
 
-    if (type === ContentType.FormData && body && body !== null && typeof body === "object") {
+    if (
+      type === ContentType.FormData &&
+      body &&
+      body !== null &&
+      typeof body === "object"
+    ) {
       body = this.createFormData(body as Record<string, unknown>);
     }
 
-    if (type === ContentType.Text && body && body !== null && typeof body !== "string") {
+    if (
+      type === ContentType.Text &&
+      body &&
+      body !== null &&
+      typeof body !== "string"
+    ) {
       body = JSON.stringify(body);
     }
 
@@ -372,14 +439,16 @@ export class HttpClient<SecurityDataType = unknown> {
  *
  * **Гость** может только читать данные (список услуг, лента). **Создатель** после `POST /api/users/login` получает сессионную куку и может создавать, публиковать и удалять свои услуги, ставить лайки.
  */
-export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDataType> {
+export class Api<
+  SecurityDataType extends unknown,
+> extends HttpClient<SecurityDataType> {
   cities = {
     /**
-     * @description Публичный метод. Возвращает опубликованные услуги (города), отсортированные по названию. `lat_max` — широта не больше заданной. Для гостя `is_mine` всегда 0.
+     * @description Публичный метод. Возвращает одну страницу опубликованных услуг (городов), отсортированных по названию, и общее число найденных `total`. `lat_max` — широта не больше заданной; `page` — номер страницы с 1; `limit` — карточек на странице (1–100). Для гостя `is_mine` всегда 0.
      *
      * @tags Услуги (города)
      * @name ListCities
-     * @summary Список опубликованных с фильтрацией
+     * @summary Список опубликованных с фильтрацией и пагинацией
      * @request GET:/api/cities
      */
     listCities: (
@@ -389,10 +458,25 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
          * Максимальная широта
          */
         lat_max?: number | null;
+        /**
+         * Page
+         * Номер страницы, с 1
+         * @min 1
+         * @default 1
+         */
+        page?: number;
+        /**
+         * Limit
+         * Карточек на странице (не больше 100)
+         * @min 1
+         * @max 100
+         * @default 12
+         */
+        limit?: number;
       },
       params: RequestParams = {},
     ) =>
-      this.request<CityCardOut[], HTTPValidationError>({
+      this.request<CityPageOut, HTTPValidationError>({
         path: `/api/cities`,
         method: "GET",
         query: query,
@@ -491,7 +575,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      * @request PUT:/api/cities/{city_id}/publish
      * @secure
      */
-    publishCity: (cityId: number, data: CityPublishIn, params: RequestParams = {}) =>
+    publishCity: (
+      cityId: number,
+      data: CityPublishIn,
+      params: RequestParams = {},
+    ) =>
       this.request<CityOut, ErrorOut | HTTPValidationError>({
         path: `/api/cities/${cityId}/publish`,
         method: "PUT",
