@@ -1,10 +1,8 @@
 import { CITIES_MOCK } from './mock'
-import { City, CityFeed } from './types'
+import { CityFeed, FeedPosition } from './types'
 
 // Запросы к коллекции mock-объектов, повторяющие логику бэкенда.
 // Используются в thunk, когда бэкенд недоступен и пользователь — гость.
-
-const byPublishedDesc = (a: City, b: City) => (b.published_at ?? '').localeCompare(a.published_at ?? '')
 
 // GET /api/cities?lat_max=&page=&limit= — та же страница и total, что отдаёт бэкенд
 export const mockCityList = (latMax: number | undefined, page: number, limit: number) => {
@@ -15,14 +13,40 @@ export const mockCityList = (latMax: number | undefined, page: number, limit: nu
   return { data: filtered.slice(offset, offset + limit), total: filtered.length }
 }
 
-// GET /api/cities/feed и /api/cities/feed/{id}?next=true
-export const mockCityFeed = (cityId?: number, next = false): CityFeed | null => {
-  const ordered = [...CITIES_MOCK].sort(byPublishedDesc)
-  if (!ordered.length) return null
-  if (cityId === undefined) return { ...ordered[0], liked_by_me: 0 }
+// GitHub Pages: лента из Redis эмулируется в памяти — случайный порядок mock-городов
+const mockFeed = { ids: [] as number[], position: 1, batch: 0 }
 
-  const index = ordered.findIndex((city) => city.id === cityId)
-  if (index === -1) return null
-  const city = next ? ordered[(index + 1) % ordered.length] : ordered[index]
-  return { ...city, liked_by_me: 0 }
+const shuffle = <T,>(items: T[]): T[] => {
+  const copy = [...items]
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+  }
+  return copy
+}
+
+const newMockBatch = () => {
+  mockFeed.ids = shuffle(CITIES_MOCK.map((city) => city.id))
+  mockFeed.position = 1
+  mockFeed.batch += 1
+}
+
+// GET /api/cities/feed, POST /api/cities/feed/next (step 1) и /prev (step -1)
+export const mockFeedItem = (step: 0 | 1 | -1 = 0): { city: CityFeed; place: FeedPosition } | null => {
+  if (!CITIES_MOCK.length) return null
+  if (!mockFeed.ids.length) newMockBatch()
+  const position = mockFeed.position + step
+  if (position > mockFeed.ids.length) newMockBatch()
+  else mockFeed.position = Math.max(position, 1)
+  const city = CITIES_MOCK.find((item) => item.id === mockFeed.ids[mockFeed.position - 1])!
+  return {
+    city: { ...city, liked_by_me: 0 },
+    place: { position: mockFeed.position, batchSize: mockFeed.ids.length, batch: mockFeed.batch, feedId: 'mock' },
+  }
+}
+
+// GET /api/cities/feed/{id} — город, открытый из плитки
+export const mockCityById = (cityId: number): CityFeed | null => {
+  const city = CITIES_MOCK.find((item) => item.id === cityId)
+  return city ? { ...city, liked_by_me: 0 } : null
 }

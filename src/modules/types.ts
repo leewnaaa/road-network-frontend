@@ -7,6 +7,14 @@ export type City = CityCardOut & { published_at?: string }
 // Элемент ленты: плюс признак лайка текущего пользователя (для гостя всегда 0)
 export type CityFeed = CityFeedOut & { published_at?: string }
 
+// Место карточки в ленте из Redis: «position / batchSize», подборка № batch
+export interface FeedPosition {
+  position: number
+  batchSize: number
+  batch: number
+  feedId: string
+}
+
 // Откуда пришли данные: с бэкенда или из коллекции mock-объектов
 export type DataSource = 'api' | 'mock'
 

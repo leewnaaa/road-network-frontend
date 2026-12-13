@@ -54,6 +54,59 @@ export interface CityCardOut {
   is_mine: 0 | 1;
 }
 
+/**
+ * CityFeedItemOut
+ * Карточка ленты из Redis: город + его порядковый номер в текущей подборке.
+ */
+export interface CityFeedItemOut {
+  /** Id */
+  id: number;
+  /** Name */
+  name: string;
+  /** Description */
+  description: string | null;
+  /** Lat */
+  lat: number | null;
+  /** Lon */
+  lon: number | null;
+  /** Image Url */
+  image_url: string | null;
+  /** Video Url */
+  video_url: string | null;
+  /** Likes Count */
+  likes_count: number;
+  /**
+   * Is Mine
+   * 1, если создатель услуги — текущий пользователь (для гостя всегда 0)
+   */
+  is_mine: 0 | 1;
+  /**
+   * Liked By Me
+   * 1, если текущий пользователь лайкнул услугу (для гостя всегда 0)
+   */
+  liked_by_me: 0 | 1;
+  /**
+   * Position
+   * Порядковый номер карточки в подборке, с 1
+   */
+  position: number;
+  /**
+   * Batch Size
+   * Сколько карточек в подборке (100)
+   */
+  batch_size: number;
+  /**
+   * Batch
+   * Номер подборки: после просмотра 100 карточек формируется следующая
+   */
+  batch: number;
+  /**
+   * Feed Id
+   * Идентификатор ленты; ключ в Redis — feed:<feed_id>
+   */
+  feed_id: string;
+}
+
 /** CityFeedOut */
 export interface CityFeedOut {
   /** Id */
@@ -505,15 +558,15 @@ export class Api<
       }),
 
     /**
-     * @description Публичный метод. Возвращает самую недавно опубликованную услугу.
+     * @description Публичный метод (гость и авторизованный пользователь). При первом обращении посетитель получает куку `feed_id`, а в Redis формируется лента из 100 случайных неповторяющихся опубликованных услуг (`feed:<feed_id>`). Ответ — текущая карточка и её порядковый номер `position` в подборке `batch`. Вызывается при загрузке приложения.
      *
      * @tags Услуги (города)
-     * @name FeedFirst
-     * @summary Лента без id (самая новая)
+     * @name FeedCurrent
+     * @summary Лента из Redis: текущая карточка
      * @request GET:/api/cities/feed
      */
-    feedFirst: (params: RequestParams = {}) =>
-      this.request<CityFeedOut, ErrorOut>({
+    feedCurrent: (params: RequestParams = {}) =>
+      this.request<CityFeedItemOut, ErrorOut>({
         path: `/api/cities/feed`,
         method: "GET",
         format: "json",
@@ -521,29 +574,49 @@ export class Api<
       }),
 
     /**
-     * @description Публичный метод. Без параметра возвращает услугу с указанным id; с `next=true` — следующую по ленте (опубликованную раньше), после последней — снова самую новую.
+     * @description Публичный метод (гость и авторизованный пользователь). При первом обращении посетитель получает куку `feed_id`, а в Redis формируется лента из 100 случайных неповторяющихся опубликованных услуг (`feed:<feed_id>`). Ответ — текущая карточка и её порядковый номер `position` в подборке `batch`. После 100-й карточки формируется новая сотня, которой посетитель ещё не видел.
+     *
+     * @tags Услуги (города)
+     * @name FeedNext
+     * @summary Лента из Redis: следующая карточка
+     * @request POST:/api/cities/feed/next
+     */
+    feedNext: (params: RequestParams = {}) =>
+      this.request<CityFeedItemOut, ErrorOut>({
+        path: `/api/cities/feed/next`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Публичный метод (гость и авторизованный пользователь). При первом обращении посетитель получает куку `feed_id`, а в Redis формируется лента из 100 случайных неповторяющихся опубликованных услуг (`feed:<feed_id>`). Ответ — текущая карточка и её порядковый номер `position` в подборке `batch`. На первой карточке подборки остаётся на ней.
+     *
+     * @tags Услуги (города)
+     * @name FeedPrev
+     * @summary Лента из Redis: предыдущая карточка
+     * @request POST:/api/cities/feed/prev
+     */
+    feedPrev: (params: RequestParams = {}) =>
+      this.request<CityFeedItemOut, ErrorOut>({
+        path: `/api/cities/feed/prev`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Публичный метод. Возвращает опубликованную услугу с указанным id. Ленту в Redis не меняет.
      *
      * @tags Услуги (города)
      * @name FeedById
-     * @summary Лента по id (?next=true даёт следующую)
+     * @summary Услуга по id (открыть город из плитки)
      * @request GET:/api/cities/feed/{city_id}
      */
-    feedById: (
-      cityId: number,
-      query?: {
-        /**
-         * Next
-         * Вернуть следующую услугу вместо указанной
-         * @default false
-         */
-        next?: boolean;
-      },
-      params: RequestParams = {},
-    ) =>
+    feedById: (cityId: number, params: RequestParams = {}) =>
       this.request<CityFeedOut, ErrorOut | HTTPValidationError>({
         path: `/api/cities/feed/${cityId}`,
         method: "GET",
-        query: query,
         format: "json",
         ...params,
       }),

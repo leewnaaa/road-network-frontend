@@ -4,8 +4,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CityVideo } from '../components/CityVideo'
 import { HeartIcon, PinIcon } from '../components/Icons'
 import { formatCoords } from '../modules/media'
-import { feedRoute } from '../Routes'
-import { fetchFeedCity, likeCity } from '../slices/feedSlice'
+import { ROUTES } from '../Routes'
+import { fetchFeedCity, likeCity, moveFeed } from '../slices/feedSlice'
 import { useAppDispatch, useAppSelector } from '../store'
 
 const FeedPage: FC = () => {
@@ -16,25 +16,35 @@ const FeedPage: FC = () => {
   const idParam = params.get('city_id')
   const cityId = idParam ? Number(idParam) : undefined
 
-  const { current: city, error } = useAppSelector((state) => state.feed)
+  const { current: city, place, error } = useAppSelector((state) => state.feed)
   const isAuthenticated = useAppSelector((state) => state.user.isAuthenticated)
   const pending = useAppSelector((state) => state.loading.pending > 0)
   const [expanded, setExpanded] = useState(false)
 
+  // ?city_id=… — город открыт из плитки; без параметра — текущая карточка ленты из Redis
   useEffect(() => {
     setExpanded(false)
-    const request = dispatch(fetchFeedCity({ cityId }))
-    return () => request.abort()
+    if (cityId !== undefined) {
+      const request = dispatch(fetchFeedCity(cityId))
+      return () => request.abort()
+    }
+    dispatch(moveFeed('current'))
   }, [dispatch, cityId, isAuthenticated])
 
-  const handleNext = async () => {
-    if (!city) return
-    try {
-      const result = await dispatch(fetchFeedCity({ cityId: city.id, next: true })).unwrap()
-      if (result.data) navigate(feedRoute(result.data.id))
-    } catch {
-      // ошибка уже лежит в state.feed.error
+  // Из плитки «Дальше» возвращает в ленту, в ленте — следующая карточка
+  // (после 100-й бэкенд формирует новую сотню)
+  const handleNext = () => {
+    if (!place) {
+      navigate(ROUTES.FEED)
+      return
     }
+    setExpanded(false)
+    dispatch(moveFeed('next'))
+  }
+
+  const handlePrev = () => {
+    setExpanded(false)
+    dispatch(moveFeed('prev'))
   }
 
   const handleLike = () => {
@@ -61,6 +71,14 @@ const FeedPage: FC = () => {
           </Alert>
         )}
 
+        {/* Порядковый номер карточки в ленте из Redis */}
+        {place && (
+          <div className="feed-counter">
+            {place.position} / {place.batchSize}
+            <span className="feed-batch">подборка {place.batch}</span>
+          </div>
+        )}
+
         <div className="reels-actions">
           <div className="action-item">
             <button
@@ -74,11 +92,24 @@ const FeedPage: FC = () => {
             </button>
             <span className="action-label">{city.likes_count}</span>
           </div>
+          {place && (
+            <div className="action-item">
+              <button
+                type="button"
+                className={`action-circle ${place.position === 1 ? 'action-disabled' : ''}`}
+                onClick={handlePrev}
+                disabled={place.position === 1}
+              >
+                ←
+              </button>
+              <span className="action-label">Назад</span>
+            </div>
+          )}
           <div className="action-item">
             <button type="button" className="action-circle" onClick={handleNext}>
               →
             </button>
-            <span className="action-label">Дальше</span>
+            <span className="action-label">{place ? 'Дальше' : 'В ленту'}</span>
           </div>
         </div>
 
